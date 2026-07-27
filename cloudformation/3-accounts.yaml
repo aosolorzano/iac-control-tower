@@ -1,0 +1,228 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: AWS accounts via Control Tower Account Factory
+
+Parameters:
+  AccountFactoryProductId:
+    Type: String
+    Description: Product ID for AWS Control Tower Account Factory
+  AccountFactoryArtifactId:
+    Type: String
+    Description: Active Provisioning Artifact ID for Account Factory
+  UserFirstName:
+    Type: String
+    Default: Admin
+  UserLastName:
+    Type: String
+    Default: User
+
+  # Network account
+  NetworkAccountEmail:
+    Type: String
+    Default: network@yourdomain.com
+  NetworkUserEmail:
+    Type: String
+    Default: network@yourdomain.com
+
+  # Shared Services account
+  SharedServicesAccountEmail:
+    Type: String
+    Default: shared-services@yourdomain.com
+  SharedServicesUserEmail:
+    Type: String
+    Default: shared-services@yourdomain.com
+
+  # Dev account
+  DevAccountEmail:
+    Type: String
+    Default: development@yourdomain.com
+  DevUserEmail:
+    Type: String
+    Default: development@yourdomain.com
+
+  # Test account
+  TestAccountEmail:
+    Type: String
+    Default: test@yourdomain.com
+  TestUserEmail:
+    Type: String
+    Default: test@yourdomain.com
+
+  # Stage account
+  StageAccountEmail:
+    Type: String
+    Default: stage@yourdomain.com
+  StageUserEmail:
+    Type: String
+    Default: stage@yourdomain.com
+
+  # Prod account
+  ProdAccountEmail:
+    Type: String
+    Default: prod@yourdomain.com
+  ProdUserEmail:
+    Type: String
+    Default: prod@yourdomain.com
+
+  # Sandbox account
+  SandboxAccountEmail:
+    Type: String
+    Default: sandbox@yourdomain.com
+  SandboxUserEmail:
+    Type: String
+    Default: sandbox@yourdomain.com
+
+Resources:
+  # ==============================================================================
+  # INFRASTRUCTURE ACCOUNTS
+  # ==============================================================================
+  NetworkAccount:
+    Type: AWS::ServiceCatalog::CloudFormationProvisionedProduct
+    Properties:
+      ProductId: !Ref AccountFactoryProductId
+      ProvisioningArtifactId: !Ref AccountFactoryArtifactId
+      ProvisionedProductName: Network
+      ProvisioningParameters:
+        - Key: AccountName
+          Value: Network
+        - Key: AccountEmail
+          Value: !Ref NetworkAccountEmail
+        - Key: ManagedOrganizationalUnit
+          Value: Infrastructure
+        - Key: SSOUserEmail
+          Value: !Ref NetworkUserEmail
+        - Key: SSOUserFirstName
+          Value: !Ref UserFirstName
+        - Key: SSOUserLastName
+          Value: !Ref UserLastName
+
+  SharedServicesAccount:
+    Type: AWS::ServiceCatalog::CloudFormationProvisionedProduct
+    DependsOn: NetworkAccount
+    Properties:
+      ProductId: !Ref AccountFactoryProductId
+      ProvisioningArtifactId: !Ref AccountFactoryArtifactId
+      ProvisionedProductName: SharedServices
+      ProvisioningParameters:
+        - Key: AccountName
+          Value: Shared Services
+        - Key: AccountEmail
+          Value: !Ref SharedServicesAccountEmail
+        - Key: ManagedOrganizationalUnit
+          Value: Infrastructure
+        - Key: SSOUserEmail
+          Value: !Ref SharedServicesUserEmail
+        - Key: SSOUserFirstName
+          Value: !Ref UserFirstName
+        - Key: SSOUserLastName
+          Value: !Ref UserLastName
+
+  # ==============================================================================
+  # WORKLOAD ACCOUNTS
+  # ==============================================================================
+  DevAccount:
+    Type: AWS::ServiceCatalog::CloudFormationProvisionedProduct
+    DependsOn: SharedServicesAccount
+    Properties:
+      ProductId: !Ref AccountFactoryProductId
+      ProvisioningArtifactId: !Ref AccountFactoryArtifactId
+      ProvisionedProductName: Dev
+      ProvisioningParameters:
+        - Key: AccountName
+          Value: Dev
+        - Key: AccountEmail
+          Value: !Ref DevAccountEmail
+        - Key: ManagedOrganizationalUnit
+          Value: Workloads
+        - Key: SSOUserEmail
+          Value: !Ref DevUserEmail
+        - Key: SSOUserFirstName
+          Value: !Ref UserFirstName
+        - Key: SSOUserLastName
+          Value: !Ref UserLastName
+
+  TestAccount:
+    Type: AWS::ServiceCatalog::CloudFormationProvisionedProduct
+    DependsOn: DevAccount
+    Properties:
+      ProductId: !Ref AccountFactoryProductId
+      ProvisioningArtifactId: !Ref AccountFactoryArtifactId
+      ProvisionedProductName: Test
+      ProvisioningParameters:
+        - Key: AccountName
+          Value: Test
+        - Key: AccountEmail
+          Value: !Ref TestAccountEmail
+        - Key: ManagedOrganizationalUnit
+          Value: Workloads
+        - Key: SSOUserEmail
+          Value: !Ref TestUserEmail
+        - Key: SSOUserFirstName
+          Value: !Ref UserFirstName
+        - Key: SSOUserLastName
+          Value: !Ref UserLastName
+
+  StageAccount:
+    Type: AWS::ServiceCatalog::CloudFormationProvisionedProduct
+    DependsOn: TestAccount
+    Properties:
+      ProductId: !Ref AccountFactoryProductId
+      ProvisioningArtifactId: !Ref AccountFactoryArtifactId
+      ProvisionedProductName: Stage
+      ProvisioningParameters:
+        - Key: AccountName
+          Value: Stage
+        - Key: AccountEmail
+          Value: !Ref StageAccountEmail
+        - Key: ManagedOrganizationalUnit
+          Value: Workloads
+        - Key: SSOUserEmail
+          Value: !Ref StageUserEmail
+        - Key: SSOUserFirstName
+          Value: !Ref UserFirstName
+        - Key: SSOUserLastName
+          Value: !Ref UserLastName
+
+  ProdAccount:
+    Type: AWS::ServiceCatalog::CloudFormationProvisionedProduct
+    DependsOn: StageAccount
+    Properties:
+      ProductId: !Ref AccountFactoryProductId
+      ProvisioningArtifactId: !Ref AccountFactoryArtifactId
+      ProvisionedProductName: Prod
+      ProvisioningParameters:
+        - Key: AccountName
+          Value: Prod
+        - Key: AccountEmail
+          Value: !Ref ProdAccountEmail
+        - Key: ManagedOrganizationalUnit
+          Value: Workloads
+        - Key: SSOUserEmail
+          Value: !Ref ProdUserEmail
+        - Key: SSOUserFirstName
+          Value: !Ref UserFirstName
+        - Key: SSOUserLastName
+          Value: !Ref UserLastName
+
+  # ==============================================================================
+  # SANDBOX ACCOUNT
+  # ==============================================================================
+  SandboxAccount:
+    Type: AWS::ServiceCatalog::CloudFormationProvisionedProduct
+    DependsOn: ProdAccount
+    Properties:
+      ProductId: !Ref AccountFactoryProductId
+      ProvisioningArtifactId: !Ref AccountFactoryArtifactId
+      ProvisionedProductName: Sandbox
+      ProvisioningParameters:
+        - Key: AccountName
+          Value: Sandbox
+        - Key: AccountEmail
+          Value: !Ref SandboxAccountEmail
+        - Key: ManagedOrganizationalUnit
+          Value: Sandbox
+        - Key: SSOUserEmail
+          Value: !Ref SandboxUserEmail
+        - Key: SSOUserFirstName
+          Value: !Ref UserFirstName
+        - Key: SSOUserLastName
+          Value: !Ref UserLastName

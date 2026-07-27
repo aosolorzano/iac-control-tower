@@ -1,0 +1,127 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Control Tower guardrails
+
+Parameters:
+  Region:
+    Type: String
+    Default: us-east-1
+  RegionDenyControlArn:
+    Type: String
+    Default: arn:aws:controlcatalog:::control/ka8e3pkqefnjsxuyc26ji580
+  RootAccessKeysControlArn:
+    Type: String
+    Default: arn:aws:controlcatalog:::control/8ui9y3oace2513xarz8aqojl7
+  DenyRootActionsControlArn:
+    Type: String
+    Default: arn:aws:controlcatalog:::control/5kvme4m5d2b4d7if2fs5yg2ui
+  EnableMFARootControlArn:
+    Type: String
+    Default: arn:aws:controlcatalog:::control/24izmu4k16gv9tvd7sexnyrfy
+
+Resources:
+  # ==============================================================================
+  # REGION DENY - restricts operations to the configured region only
+  # ==============================================================================
+  RegionDenyInfrastructure:
+    Type: AWS::ControlTower::EnabledControl
+    Properties:
+      ControlIdentifier: !Ref RegionDenyControlArn
+      TargetIdentifier: !ImportValue InfrastructureOUArn
+      Parameters:
+        - Key: AllowedRegions
+          Value:
+            - !Ref Region
+
+  RegionDenyWorkloads:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: RegionDenyInfrastructure
+    Properties:
+      ControlIdentifier: !Ref RegionDenyControlArn
+      TargetIdentifier: !ImportValue WorkloadsOUArn
+      Parameters:
+        - Key: AllowedRegions
+          Value:
+            - !Ref Region
+
+  RegionDenySandbox:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: RegionDenyWorkloads
+    Properties:
+      ControlIdentifier: !Ref RegionDenyControlArn
+      TargetIdentifier: !ImportValue SandboxOUArn
+      Parameters:
+        - Key: AllowedRegions
+          Value:
+            - !Ref Region
+
+  # ==============================================================================
+  # DENY ROOT USER ACCESS KEYS
+  # ==============================================================================
+  DenyRootKeysInfrastructure:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: RegionDenySandbox
+    Properties:
+      ControlIdentifier: !Ref RootAccessKeysControlArn
+      TargetIdentifier: !ImportValue InfrastructureOUArn
+
+  DenyRootKeysWorkloads:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: DenyRootKeysInfrastructure
+    Properties:
+      ControlIdentifier: !Ref RootAccessKeysControlArn
+      TargetIdentifier: !ImportValue WorkloadsOUArn
+
+  DenyRootKeysSandbox:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: DenyRootKeysWorkloads
+    Properties:
+      ControlIdentifier: !Ref RootAccessKeysControlArn
+      TargetIdentifier: !ImportValue SandboxOUArn
+
+  # ==============================================================================
+  # DENY ROOT USER ACTIONS
+  # ==============================================================================
+  DenyRootActionsInfrastructure:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: DenyRootKeysSandbox
+    Properties:
+      ControlIdentifier: !Ref DenyRootActionsControlArn
+      TargetIdentifier: !ImportValue InfrastructureOUArn
+
+  DenyRootActionsWorkloads:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: DenyRootActionsInfrastructure
+    Properties:
+      ControlIdentifier: !Ref DenyRootActionsControlArn
+      TargetIdentifier: !ImportValue WorkloadsOUArn
+
+  DenyRootActionsSandbox:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: DenyRootActionsWorkloads
+    Properties:
+      ControlIdentifier: !Ref DenyRootActionsControlArn
+      TargetIdentifier: !ImportValue SandboxOUArn
+
+  # ==============================================================================
+  # ENABLE MFA FOR ROOT USER
+  # ==============================================================================
+  EnableMFARootInfrastructure:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: DenyRootActionsSandbox
+    Properties:
+      ControlIdentifier: !Ref EnableMFARootControlArn
+      TargetIdentifier: !ImportValue InfrastructureOUArn
+
+  EnableMFARootWorkloads:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: EnableMFARootInfrastructure
+    Properties:
+      ControlIdentifier: !Ref EnableMFARootControlArn
+      TargetIdentifier: !ImportValue WorkloadsOUArn
+
+  EnableMFARootSandbox:
+    Type: AWS::ControlTower::EnabledControl
+    DependsOn: EnableMFARootWorkloads
+    Properties:
+      ControlIdentifier: !Ref EnableMFARootControlArn
+      TargetIdentifier: !ImportValue SandboxOUArn
