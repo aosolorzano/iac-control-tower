@@ -1,6 +1,6 @@
 # AWS Organizations with Control Tower
 
-For more details about this project, please visit the technical article on Medium: [ARTICLE_URL]
+For more details about this project, please visit the technical article on [Medium](https://aosolorzano.medium.com/automating-aws-control-tower-with-cloudformation-for-your-professional-projects-0d39d21bf221)
 
 ## Overview
 
